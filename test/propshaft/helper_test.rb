@@ -25,6 +25,62 @@ class Propshaft::HelperTest < ActionView::TestCase
     assert_equal "The asset 'nonexistent.txt' was not found in the load path.", error.message
   end
 
+  test "compute_asset_path falls back to the public path for nonexistent asset with unknown_asset_fallback" do
+    with_unknown_asset_fallback do
+      assert_equal "/nonexistent.txt", compute_asset_path("nonexistent.txt")
+      assert_equal "/images/nonexistent.png", compute_asset_path("nonexistent.png", type: :image)
+      assert_equal "/assets/hello_world-888761f8.js", compute_asset_path("hello_world.js")
+    end
+  end
+
+  test "compute_asset_path reports nonexistent asset as handled with unknown_asset_fallback" do
+    reports = []
+    report = ->(error, **options) { reports << [ error, options ] }
+
+    with_unknown_asset_fallback do
+      Rails.error.stub(:report, report) do
+        compute_asset_path("hello_world.js")
+        assert_empty reports
+
+        compute_asset_path("nonexistent.txt")
+      end
+    end
+
+    assert_equal 1, reports.size
+    error, options = reports.first
+    assert_kind_of Propshaft::MissingAssetError, error
+    assert_equal "The asset 'nonexistent.txt' was not found in the load path.", error.message
+    assert_equal true, options[:handled]
+  end
+
+  test "compute_asset_path logs nonexistent asset with unknown_asset_fallback" do
+    logger, Propshaft.logger = Propshaft.logger, Logger.new(output = StringIO.new)
+
+    with_unknown_asset_fallback { compute_asset_path("nonexistent.txt") }
+
+    assert_includes output.string, "The asset 'nonexistent.txt' was not found in the load path."
+  ensure
+    Propshaft.logger = logger
+  end
+
+  test "asset tags render the public path for nonexistent assets with unknown_asset_fallback" do
+    request.headers["HTTPS"] = "on"
+
+    with_unknown_asset_fallback do
+      assert_dom_equal <<~HTML, image_tag("nonexistent.png")
+        <img src="/images/nonexistent.png" />
+      HTML
+
+      assert_dom_equal <<~HTML, stylesheet_link_tag("nonexistent", integrity: true)
+        <link rel="stylesheet" href="/stylesheets/nonexistent.css" />
+      HTML
+
+      assert_dom_equal <<~HTML, javascript_include_tag("nonexistent", integrity: true)
+        <script src="/javascripts/nonexistent.js"></script>
+      HTML
+    end
+  end
+
   test "stylesheet_link_tag with integrity in secure context" do
     request.headers["HTTPS"] = "on"
 
@@ -297,4 +353,13 @@ class Propshaft::HelperTest < ActionView::TestCase
       />
     HTML
   end
+
+  private
+    def with_unknown_asset_fallback
+      config = Rails.application.assets.config
+      original, config.unknown_asset_fallback = config.unknown_asset_fallback, true
+      yield
+    ensure
+      config.unknown_asset_fallback = original
+    end
 end

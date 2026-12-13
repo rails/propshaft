@@ -48,8 +48,18 @@ module Propshaft
     end
 
     # Resolves the full path for an asset, raising an error if not found.
+    #
+    # When <tt>config.assets.unknown_asset_fallback</tt> is enabled, a missing asset is
+    # logged and reported to the Rails error reporter as handled instead, and the path
+    # Rails would compute without an asset pipeline is returned (as with <tt>skip_pipeline: true</tt>).
     def compute_asset_path(path, options = {})
       Rails.application.assets.resolver.resolve(path) || raise(MissingAssetError.new(path))
+    rescue MissingAssetError => error
+      raise unless Rails.application.assets.config.unknown_asset_fallback
+
+      Propshaft.logger.warn(error.message)
+      Rails.error.report(error, handled: true)
+      public_compute_asset_path(path, options)
     end
 
     # Enhanced +stylesheet_link_tag+ with integrity support and bulk inclusion options.

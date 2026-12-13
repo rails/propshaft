@@ -50,6 +50,20 @@ export default class extends Controller {
 
 If you need to put multiple files that refer to each other through Propshaft, like a JavaScript file and its source map, you have to digest these files in advance to retain stable file names. Propshaft looks for the specific pattern of `-[digest].digested.js` as the postfix to any asset file as an indication that the file has already been digested.
 
+## Missing assets
+
+The asset helpers (`asset_path`, `image_tag`, `javascript_include_tag`, `stylesheet_link_tag` and friends) raise `Propshaft::MissingAssetError` when an asset is in neither the load path nor the manifest. In development and test that's what you want: it points straight at a typo or a missing build step.
+
+In production, though, one missing asset (say, a stale manifest during a rolling deploy) turns the whole page into a 500. If you'd rather render the page with one broken reference, enable the fallback in `config/environments/production.rb`:
+
+```ruby
+config.assets.unknown_asset_fallback = true
+```
+
+With the fallback on, a missing asset is logged as a warning and reported to the [Rails error reporter](https://guides.rubyonrails.org/error_reporting.html) as a handled `Propshaft::MissingAssetError`. The helper then returns the path Rails computes without an asset pipeline, just like `skip_pipeline: true`, so `image_tag "logo.png"` renders `<img src="/images/logo.png">` and only that file 404s.
+
+The option is off by default. It has the same name and meaning as the sprockets-rails setting, so an application that enabled it for Sprockets keeps falling back after the switch.
+
 ## Subresource Integrity (SRI)
 
 Propshaft supports Subresource Integrity (SRI) to help protect against malicious modifications of assets. SRI allows browsers to verify that resources fetched from CDNs or other sources haven't been tampered with by checking cryptographic hashes.
