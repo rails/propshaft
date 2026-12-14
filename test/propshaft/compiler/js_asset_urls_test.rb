@@ -47,6 +47,18 @@ module Propshaft
         assert_match(/this\.img = "missing.svg"\;/, compiled)
       end
 
+      test "the asset name starts with data" do
+        compiled = compile_asset_with_content(%(this.img = RAILS_ASSET_URL("database.jpg");))
+
+        assert_match(%r{this\.img = "/assets/foobar/source/database-[a-z0-9]{8}\.jpg";}, compiled)
+      end
+
+      test "the asset name starts with http" do
+        compiled = compile_asset_with_content(%(this.img = RAILS_ASSET_URL("http-diagram.jpg");))
+
+        assert_match(%r{this\.img = "/assets/foobar/source/http-diagram-[a-z0-9]{8}\.jpg";}, compiled)
+      end
+
       private
 
       def compile_asset_with_content(content)
