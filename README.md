@@ -24,7 +24,9 @@ These assets can be referenced through their logical path using the normal helpe
 
 ## Referencing digested assets in CSS and JavaScript
 
-Propshaft will automatically convert asset references in CSS to use the digested file names. So `background: url("/bg/pattern.svg")` is converted to `background: url("/assets/bg/pattern-2169cbef.svg")` before the stylesheet is served.
+Propshaft converts asset references in CSS to use the digested file names. A URL starting with `/` names an asset relative to a directory in `config.assets.paths`. For example, if `app/assets/images` is on the load path, use `url("/bg/pattern.svg")` for `app/assets/images/bg/pattern.svg`, or `url("/pattern.svg")` for `app/assets/images/pattern.svg`. The first URL is converted to something like `url("/assets/bg/pattern-2169cbef.svg")` before the stylesheet is served.
+
+Without a leading `/`, the path is relative to the stylesheet's logical directory. For example, in a stylesheet with the logical path `bg/theme.css`, `url("pattern.svg")` refers to the same asset as `url("/bg/pattern.svg")`.
 
 For JavaScript, you'll have to manually trigger this transformation by using the `RAILS_ASSET_URL` pseudo-method. It's used like this:
 
