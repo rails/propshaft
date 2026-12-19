@@ -22,6 +22,16 @@ You can however exempt directories that have been added through the `config.asse
 
 These assets can be referenced through their logical path using the normal helpers like `asset_path`, `image_tag`, `javascript_include_tag`, and all the other asset helper tags. These logical references are automatically converted into digest-aware paths in production when `assets:precompile` has been run (through a JSON mapping file found in `public/assets/.manifest.json`).
 
+### Assets from Rails engines
+
+Propshaft adds an engine's existing `app/assets`, `lib/assets`, and `vendor/assets` paths to the load path. For example, an engine can ship `app/assets/stylesheets/admin_panel/dashboard.css` and reference it in a view by its logical path:
+
+```erb
+<%= stylesheet_link_tag "admin_panel/dashboard" %>
+```
+
+The `admin_panel/` directory helps avoid name collisions with other assets. Propshaft includes this stylesheet when precompiling without an entry in `config.assets.precompile`. If the engine also supports applications using Sprockets, keep its Sprockets manifest or precompile configuration for those applications.
+
 ## Referencing digested assets in CSS and JavaScript
 
 Propshaft converts asset references in CSS to use the digested file names. A URL starting with `/` names an asset relative to a directory in `config.assets.paths`. For example, if `app/assets/images` is on the load path, use `url("/bg/pattern.svg")` for `app/assets/images/bg/pattern.svg`, or `url("/pattern.svg")` for `app/assets/images/pattern.svg`. The first URL is converted to something like `url("/assets/bg/pattern-2169cbef.svg")` before the stylesheet is served.
