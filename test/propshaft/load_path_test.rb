@@ -78,7 +78,7 @@ class Propshaft::LoadPathTest < ActiveSupport::TestCase
     ], app_paths: [ Pathname.new("#{__dir__}/../fixtures/assets/mapped") ], compilers: Propshaft::Compilers.new(nil)
 
     assert_equal \
-      [ "source.css", "sourceMappingURL-not-at-end.css", "sourceMappingURL-not-at-start.css", "sourceMappingURL-outside-comment.css", "sourceless.css" ],
+      [ "source-absolute.css", "source.css", "sourceMappingURL-not-at-end.css", "sourceMappingURL-not-at-start.css", "sourceMappingURL-outside-comment.css", "sourceless.css" ],
       load_path.app_asset_paths_by_type("css")
   end
 

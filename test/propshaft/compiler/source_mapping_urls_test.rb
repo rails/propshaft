@@ -27,6 +27,18 @@ class Propshaft::Compiler::SourceMappingUrlsTest < ActiveSupport::TestCase
                  compile_asset(find_asset("nested/another-source.js", fixture_path: "mapped"))
   end
 
+  test "matching absolute source map" do
+    assert_match %r{//# sourceMappingURL=/assets/source-[a-z0-9]{8}\.js\.map},
+                 compile_asset(find_asset("source-absolute.js", fixture_path: "mapped"))
+    assert_match %r{/\*# sourceMappingURL=/assets/source-[a-z0-9]{8}\.css\.map \*/},
+                 compile_asset(find_asset("source-absolute.css", fixture_path: "mapped"))
+  end
+
+  test "matching protocol-relative source map" do
+    assert_match %r{//# sourceMappingURL=/assets/source-[a-z0-9]{8}\.js\.map},
+                 compile_asset(find_asset("source-protocol-relative.js", fixture_path: "mapped"))
+  end
+
   test "missing source map" do
     assert_no_match %r{sourceMappingURL},
                     compile_asset(find_asset("sourceless.js", fixture_path: "mapped"))
