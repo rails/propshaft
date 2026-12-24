@@ -20,6 +20,13 @@ Propshaft makes all the assets from all the paths it's been configured with thro
 
 You can however exempt directories that have been added through the `config.assets.excluded_paths`. This is useful if you're for example using `app/assets/stylesheets` exclusively as a set of inputs to a compiler like Dart Sass for Rails, and you don't want these input files to be part of the load path. (Remember you need to add full paths, like `Rails.root.join("app/assets/stylesheets")`).
 
+An exclusion must match an entry in `config.assets.paths`. For example, if an engine registers `app/assets/images` and `app/assets/stylesheets` separately, excluding its `app/assets` directory won't remove either entry. To exclude both, list their full paths in `config/initializers/assets.rb`:
+
+```ruby
+Rails.application.config.assets.excluded_paths << MyEngine::Engine.root.join("app/assets/images")
+Rails.application.config.assets.excluded_paths << MyEngine::Engine.root.join("app/assets/stylesheets")
+```
+
 These assets can be referenced through their logical path using the normal helpers like `asset_path`, `image_tag`, `javascript_include_tag`, and all the other asset helper tags. These logical references are automatically converted into digest-aware paths in production when `assets:precompile` has been run (through a JSON mapping file found in `public/assets/.manifest.json`).
 
 ## Referencing digested assets in CSS and JavaScript
