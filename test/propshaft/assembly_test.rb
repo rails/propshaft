@@ -45,4 +45,23 @@ class Propshaft::AssemblyTest < ActiveSupport::TestCase
 
     assert assembly.processor.is_a?(Propshaft::Processor)
   end
+
+  test "digest is the same with and without a manifest" do
+    Dir.mktmpdir do |dir|
+      config = ActiveSupport::OrderedOptions.new.tap do |config|
+        config.paths = [ Pathname.new("#{__dir__}/../fixtures/assets/first_path") ]
+        config.output_path = Pathname.new(dir)
+        config.manifest_path = config.output_path.join(".manifest.json")
+        config.prefix = "/assets"
+      end
+
+      dynamic = Propshaft::Assembly.new(config)
+      digest = dynamic.digest
+      dynamic.processor.process
+      static = Propshaft::Assembly.new(config)
+
+      assert static.resolver.is_a?(Propshaft::Resolver::Static)
+      assert_equal digest, static.digest
+    end
+  end
 end

@@ -28,6 +28,10 @@ module Propshaft::Resolver
       end
     end
 
+    def digest
+      load_path.digest
+    end
+
     def asset_paths_by_type(extension)
       load_path.asset_paths_by_type(extension)
     end

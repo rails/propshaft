@@ -7,6 +7,7 @@ $VERBOSE = true
 
 require_relative "../test/dummy/config/environment"
 require "rails/test_help"
+require "minitest/mock"
 
 require "rails/test_unit/reporter"
 Rails::TestUnitReporter.executable = "bin/test"

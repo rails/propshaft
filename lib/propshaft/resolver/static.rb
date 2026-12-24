@@ -2,7 +2,7 @@
 
 module Propshaft::Resolver
   class Static
-    attr_reader :manifest_path, :prefix
+    attr_reader :manifest_path, :prefix, :digest
 
     def initialize(manifest_path:, prefix:)
       @manifest_path = manifest_path
@@ -11,6 +11,7 @@ module Propshaft::Resolver
       @logical_paths_by_content_type = @manifest.logical_paths_by_content_type
       @app_logical_paths_by_content_type = @manifest.logical_paths_by_content_type(app: true)
       @knows_app_assets = @manifest.knows_app_assets?
+      @digest = @manifest.digest
     end
 
     def resolve(logical_path)
