@@ -354,6 +354,34 @@ class Propshaft::HelperTest < ActionView::TestCase
     HTML
   end
 
+  test "stylesheet_link_tag with string integrity key in secure context" do
+    request.headers["HTTPS"] = "on"
+
+    result = stylesheet_link_tag("hello_world", "integrity" => true)
+
+    assert_dom_equal(<<~HTML, result)
+      <link
+        rel="stylesheet"
+        href="/assets/hello_world-4137140a.css"
+        integrity="sha384-ZSAt6UaTZ1OYvSB1fr2WXE8izMW4qnd17BZ1zaZ3TpAdIw3VEUmyupHd/k/cMCqM"
+      />
+    HTML
+  end
+
+  test "stylesheet_link_tag with frozen options without integrity" do
+    options = { media: "print" }.freeze
+    result = stylesheet_link_tag("hello_world", options)
+
+    assert_predicate result, :html_safe?
+    assert_dom_equal(<<~HTML, result)
+      <link
+        rel="stylesheet"
+        href="/assets/hello_world-4137140a.css"
+        media="print"
+      />
+    HTML
+  end
+
   private
     def with_unknown_asset_fallback
       config = Rails.application.assets.config

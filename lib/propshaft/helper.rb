@@ -133,12 +133,22 @@ module Propshaft
       # This method handles the common logic for both +stylesheet_link_tag+ and
       # +javascript_include_tag+, including SRI hash generation and HTML tag creation.
       def _build_asset_tags(sources, options, asset_type)
-        options = options.stringify_keys
-        integrity = _compute_integrity?(options)
+        if options.key?(:integrity) || options.key?("integrity")
+          options = options.stringify_keys
+          integrity = _compute_integrity?(options)
+        else
+          integrity = false
+        end
+
+        if sources.size == 1
+          source = sources.first
+          options["integrity"] = asset_integrity(source, type: asset_type) if integrity
+          return yield(source, options).html_safe
+        end
 
         sources.map { |source|
-          opts = integrity ? options.merge!("integrity" => asset_integrity(source, type: asset_type)) : options
-          yield(source, opts)
+          options["integrity"] = asset_integrity(source, type: asset_type) if integrity
+          yield(source, options)
         }.join("\n").html_safe
       end
 

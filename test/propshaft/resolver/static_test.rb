@@ -14,6 +14,13 @@ module Propshaft::Resolver::StaticTests
         resolver.resolve("one.txt")
     end
 
+    test "resolving present asset returns cached frozen path" do
+      first = resolver.resolve("one.txt")
+      second = resolver.resolve("one.txt")
+      assert_same first, second
+      assert_predicate first, :frozen?
+    end
+
     test "reading static asset" do
       assert_equal "ASCII-8BIT", resolver.read("one.txt").encoding.to_s
       assert_equal "One from first path", resolver.read("one.txt")

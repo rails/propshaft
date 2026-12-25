@@ -8,15 +8,14 @@ module Propshaft::Resolver
       @manifest_path = manifest_path
       @prefix = prefix
       @manifest = Propshaft::Manifest.from_path(manifest_path)
+      @resolved_paths = @manifest.transform_values { |entry| File.join(prefix, entry.digested_path).freeze if entry.digested_path }
       @logical_paths_by_content_type = @manifest.logical_paths_by_content_type
       @app_logical_paths_by_content_type = @manifest.logical_paths_by_content_type(app: true)
       @knows_app_assets = @manifest.knows_app_assets?
     end
 
     def resolve(logical_path)
-      if asset_path = digested_path(logical_path)
-        File.join prefix, asset_path
-      end
+      @resolved_paths[logical_path]
     end
 
     def integrity(logical_path)

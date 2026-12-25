@@ -56,10 +56,14 @@ module Propshaft
         serialized_manifest.each_pair do |key, value|
           # Compatibility mode to be able to
           # read the old "simple manifest" format
-          digested_path, integrity, app = if value.is_a?(String)
-            [ value, nil, nil ]
+          if value.is_a?(String)
+            digested_path = value
+            integrity = nil
+            app = nil
           else
-            [ value["digested_path"], value["integrity"], value["app"] ]
+            digested_path = value["digested_path"]
+            integrity = value["integrity"]
+            app = value["app"]
           end
 
           entry = ManifestEntry.new(

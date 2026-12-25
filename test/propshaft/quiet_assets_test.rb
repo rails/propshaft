@@ -24,6 +24,10 @@ class Propshaft::QuietAssetsTest < ActiveSupport::TestCase
     assert_equal Logger::DEBUG, middleware.call("PATH_INFO" => "/path/to/thing")
   end
 
+  test "does not silence when PATH_INFO is nil" do
+    assert_equal Logger::DEBUG, middleware.call("PATH_INFO" => nil)
+  end
+
   private
 
   def middleware

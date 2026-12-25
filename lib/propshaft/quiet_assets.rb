@@ -7,7 +7,7 @@ class Propshaft::QuietAssets
   end
 
   def call(env)
-    if env["PATH_INFO"] =~ @assets_regex
+    if @assets_regex.match?(env["PATH_INFO"])
       ::Rails.logger.silence { @app.call(env) }
     else
       @app.call(env)
