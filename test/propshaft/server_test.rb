@@ -69,6 +69,14 @@ class Propshaft::ServerTest < ActiveSupport::TestCase
     assert_equal 200, last_response.status
   end
 
+  test "serve a file with a plus sign in its name" do
+    asset = @assembly.load_path.find("c++.txt")
+    get "/assets/#{asset.digested_path}"
+
+    assert_equal 200, last_response.status
+    assert_equal "Plus sign in the file name\n", last_response.body
+  end
+
   test "serve an HTML file with charset" do
     asset = @assembly.load_path.find("test.html")
     get "/assets/#{asset.digested_path}"
