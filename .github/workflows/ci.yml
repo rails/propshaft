@@ -8,12 +8,18 @@ jobs:
           - "3.3"
           - "3.4"
           - "4.0"
+          - "4.1"
         rails-version:
           - "7.0"
           - "7.1"
           - "7.2"
           - "8.0"
           - "8.1"
+        exclude:
+          - ruby-version: "4.1"
+            rails-version: "7.0"
+          - ruby-version: "4.1"
+            rails-version: "7.1"
       fail-fast: false
     env:
       BUNDLE_GEMFILE: gemfiles/Gemfile.rails-${{ matrix.rails-version }}
