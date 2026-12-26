@@ -47,7 +47,7 @@ class Propshaft::Server
   private
     def extract_path_and_digest(path)
       path = path.delete_prefix(@assembly.prefix)
-      path = Rack::Utils.unescape(path)
+      path = Rack::Utils.unescape_path(path).force_encoding(Encoding::UTF_8)
 
       Propshaft::Asset.extract_path_and_digest(path)
     end
