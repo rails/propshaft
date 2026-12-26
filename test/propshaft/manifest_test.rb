@@ -30,6 +30,20 @@ class Propshaft::ManifestTest < ActiveSupport::TestCase
     assert_nil manifest_entry["integrity"]
   end
 
+  test "digest changes with the entries, but not with their order" do
+    one = Propshaft::Manifest::ManifestEntry.new(logical_path: "one.css", digested_path: "one-1.css", integrity: nil)
+    two = Propshaft::Manifest::ManifestEntry.new(logical_path: "two.css", digested_path: "two-1.css", integrity: nil)
+    changed = Propshaft::Manifest::ManifestEntry.new(logical_path: "two.css", digested_path: "two-2.css", integrity: nil)
+    with_integrity = Propshaft::Manifest::ManifestEntry.new(logical_path: "two.css", digested_path: "two-1.css", integrity: "sha256-abc")
+
+    digest = manifest_with(one, two).digest
+
+    assert_equal digest, manifest_with(two, one).digest
+    assert_not_equal digest, manifest_with(one, changed).digest
+    assert_not_equal digest, manifest_with(one, with_integrity).digest
+    assert_not_equal digest, manifest_with(one).digest
+  end
+
   test "loads from new extensible manifest format" do
     manifest_path = Pathname.new("#{__dir__}/../fixtures/new_manifest_format/.manifest.json")
     manifest = Propshaft::Manifest.from_path(manifest_path)
@@ -268,6 +282,10 @@ class Propshaft::ManifestTest < ActiveSupport::TestCase
   end
 
   private
+    def manifest_with(*entries)
+      Propshaft::Manifest.new.tap { |manifest| entries.each { |entry| manifest << entry } }
+    end
+
     def create_manifest(integrity_hash_algorithm = nil)
       Propshaft::Manifest.new(integrity_hash_algorithm: integrity_hash_algorithm).tap do |manifest|
         manifest.push_asset(find_asset("one.txt"))

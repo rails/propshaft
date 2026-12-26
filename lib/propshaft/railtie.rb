@@ -62,6 +62,12 @@ module Propshaft
       Propshaft.logger = config.assets.logger || Rails.logger
     end
 
+    initializer "propshaft.freshness" do
+      ActiveSupport.on_load(:action_controller_base) do
+        extend Propshaft::Freshness
+      end
+    end
+
     initializer :quiet_assets do |app|
       if app.config.assets.quiet
         app.middleware.insert_before ::Rails::Rack::Logger, Propshaft::QuietAssets

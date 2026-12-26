@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "digest/sha1"
+
 module Propshaft
   # Manages the manifest file that maps logical asset paths to their digested counterparts.
   #
@@ -168,6 +170,11 @@ module Propshaft
     # The removed manifest entry, or +nil+ if not found.
     def delete(logical_path)
       @entries.delete(logical_path)
+    end
+
+    # Returns a digest of all the entries. They are sorted, as their order depends on the file system.
+    def digest
+      Digest::SHA1.hexdigest(@entries.sort_by(&:first).map { |logical_path, entry| [ logical_path, entry.to_h ] }.to_json)
     end
 
     # Converts the manifest to JSON format.

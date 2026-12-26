@@ -50,6 +50,10 @@ class Propshaft::LoadPath
     end
   end
 
+  def digest
+    @cached_digest ||= manifest.digest
+  end
+
   # Returns a file watcher object configured to clear the cache of the load_path
   # when the directories passed during its initialization have changes. This is used in development
   # and test to ensure the map caches are reset when javascript files are changed.
@@ -97,6 +101,7 @@ class Propshaft::LoadPath
       @cached_assets_by_path = nil
       @cached_asset_paths_by_type = nil
       @cached_app_asset_paths_by_type = nil
+      @cached_digest = nil
     end
 
     def seed_cache

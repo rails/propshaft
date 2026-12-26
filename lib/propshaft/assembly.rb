@@ -42,6 +42,11 @@ class Propshaft::Assembly
     end
   end
 
+  # Returns a digest that changes whenever an asset is added, removed or changed.
+  def digest
+    resolver.digest
+  end
+
   def prefix
     @prefix ||= begin
       prefix = config.prefix || "/"

@@ -108,6 +108,16 @@ Propshaft extends `stylesheet_link_tag` with special symbols for bulk inclusion:
 <%= stylesheet_link_tag :app, integrity: true %>  <!-- Only app/assets stylesheets -->
 ```
 
+## Conditional GET and asset changes
+
+When an action uses `fresh_when` or `stale?`, a deploy that only changes assets doesn't change the page's ETag. Browsers then keep the page they have, which links to the assets of the previous deploy. To include the assets in the ETag of HTML responses, add this to your controller:
+
+```ruby
+class ApplicationController < ActionController::Base
+  stale_when_assets_change
+end
+```
+
 ## Improving performance in development
 
 Before every request Propshaft checks if any asset was updated to decide if a cache sweep is needed. This verification is done using the application's configured file watcher which, by default, is `ActiveSupport::FileUpdateChecker`.

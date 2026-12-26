@@ -86,6 +86,21 @@ class Propshaft::LoadPathTest < ActiveSupport::TestCase
     assert_equal [], @load_path.app_asset_paths_by_type("css")
   end
 
+  test "digest is recalculated after the cache is swept" do
+    Dir.mktmpdir do |dir|
+      path = Pathname.new(dir)
+      path.join("one.css").write("a {}")
+      load_path = Propshaft::LoadPath.new([ path ], compilers: Propshaft::Compilers.new(nil))
+      digest = load_path.digest
+
+      path.join("one.css").write("b {}")
+      assert_same digest, load_path.digest
+
+      load_path.cache_sweeper.execute_if_updated
+      assert_not_equal digest, load_path.digest
+    end
+  end
+
   private
     def find_asset(logical_path)
       root_path = Pathname.new("#{__dir__}/../fixtures/assets/first_path")
