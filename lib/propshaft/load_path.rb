@@ -27,7 +27,7 @@ class Propshaft::LoadPath
   end
 
   def find_referenced_by(asset)
-    compilers.referenced_by(asset).delete(self)
+    compilers.referenced_by(asset).delete(asset)
   end
 
   def assets
