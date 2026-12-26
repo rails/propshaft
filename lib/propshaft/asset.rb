@@ -85,7 +85,7 @@ class Propshaft::Asset
   end
 
   def ==(other_asset)
-    logical_path.hash == other_asset.logical_path.hash
+    other_asset.is_a?(Propshaft::Asset) && logical_path.hash == other_asset.logical_path.hash
   end
 
   private

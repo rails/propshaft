@@ -103,6 +103,11 @@ class Propshaft::AssetTest < ActiveSupport::TestCase
   end
 
 
+  test "not equal to objects that are not assets" do
+    assert_not_equal find_asset("one.txt"), nil
+    assert_not_equal find_asset("one.txt"), "one.txt"
+  end
+
   test "costly methods are memoized" do
     asset = find_asset("one.txt")
     assert_equal asset.digest.object_id, asset.digest.object_id
