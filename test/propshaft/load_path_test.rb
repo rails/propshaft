@@ -31,6 +31,17 @@ class Propshaft::LoadPathTest < ActiveSupport::TestCase
     assert_not_includes @load_path.assets, find_asset(".stuff")
   end
 
+  test "find referenced by excludes the asset itself" do
+    assembly = Propshaft::Assembly.new(ActiveSupport::OrderedOptions.new.tap { |config|
+      config.paths = [ Pathname.new("#{__dir__}/../fixtures/assets/first_path") ]
+      config.compilers = [ [ "text/css", Propshaft::Compiler::CssAssetUrls ] ]
+    })
+    asset = assembly.load_path.find("dependent/a.css")
+
+    assert_equal [ "dependent/b.css", "dependent/c.css" ],
+      assembly.load_path.find_referenced_by(asset).map { |referenced| referenced.logical_path.to_s }.sort
+  end
+
   test "manifest" do
     @load_path.manifest.tap do |manifest|
       assert_equal "one-f2e1ec14.txt", manifest["one.txt"].digested_path.to_s
